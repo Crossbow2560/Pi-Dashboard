@@ -86,6 +86,8 @@ RPI_SOAK=1 npm run test:e2e -- tests/soak.spec.ts
 
 The browser tests use an isolated temporary database and system Chromium. Set `CHROMIUM_PATH` if the binary is outside `/usr/bin/chromium`. The soak test makes 20 edits per minute for an hour and measures Chromium heap growth after garbage collection.
 
+The one-hour desktop Chromium soak completed 1,200 edits and passed the heap-growth limit of 20%. A clean Node 22 installation passed typechecking, linting, unit tests and production bundling.
+
 Desktop tests exercise two-browser synchronization, server write rejection, image conversion, chart ingestion, leadership, camera math, undo/redo, network loss and crash recovery. Cold boot to HDMI, Pi frame rate, idle CPU and 24-hour memory usage require measurements on physical Pi hardware.
 
 If the kiosk shows **No data yet**, check the metric name, pushed key or HTTP source test. If the editor cannot connect, check `/api/health` and verify the editor is using the same host and port for HTTP and WebSocket traffic. The kiosk keeps the last cached board while reconnecting. Offline page reload requires a service-worker-capable origin, such as the Pi launcher’s localhost URL.
