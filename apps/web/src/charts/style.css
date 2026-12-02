@@ -1,0 +1,213 @@
+.rb-chart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: 100%;
+  color: var(--text, #e6e9ef);
+}
+.rb-chart-empty,
+.rb-legend,
+.rb-stat > span {
+  color: var(--text-muted, #9aa3b2);
+  font-size: 12px;
+}
+.rb-plot {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+}
+.rb-plot output:not(:empty) {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  padding: 3px 6px;
+  background: var(--surface, #161a21);
+  border-radius: 4px;
+  font-size: 10px;
+  pointer-events: none;
+}
+.rb-legend,
+.rb-legend > span,
+.rb-actions,
+.rb-series-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-legend {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 12px;
+}
+.rb-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.rb-ring {
+  max-width: 100%;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+.rb-big,
+.rb-muted {
+  text-anchor: middle;
+  fill: currentColor;
+}
+.rb-big,
+.rb-stat strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.rb-muted {
+  fill: var(--text-muted, #9aa3b2);
+  font-size: 11px;
+}
+.rb-stat {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.rb-stat strong {
+  line-height: 1.1;
+}
+.rb-stat strong small {
+  font-size: 0.4em;
+  color: var(--text-muted, #9aa3b2);
+}
+.rb-stat em {
+  font: 11px monospace;
+}
+.rb-stat svg {
+  margin-top: 3px;
+}
+.rb-stale {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  color: var(--warning, #e0af68);
+}
+.rb-chart-editor {
+  display: grid;
+  gap: 12px;
+}
+.rb-chart-editor label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted, #9aa3b2);
+}
+.rb-chart-editor .rb-chk {
+  display: flex;
+  align-items: center;
+}
+.rb-chart-editor input,
+.rb-chart-editor select,
+.rb-chart-editor textarea {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border, #2a313d);
+  border-radius: 5px;
+  padding: 6px;
+  background: var(--bg, #0f1115);
+  color: var(--text, #e6e9ef);
+  font: inherit;
+}
+.rb-chart-editor input[type="checkbox"] {
+  width: auto;
+}
+.rb-chart-editor fieldset {
+  margin: 0;
+  border: 1px solid var(--border, #2a313d);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  min-width: 0;
+}
+.rb-chart-editor legend {
+  font-size: 12px;
+  color: var(--text-muted, #9aa3b2);
+  padding: 0 4px;
+}
+.rb-chart-editor button {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--surface-2, #1b2029);
+  border: 1px solid var(--border, #2a313d);
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+}
+.rb-chart-editor button:disabled {
+  opacity: 0.5;
+}
+.rb-chart-editor .rb-selected {
+  color: var(--accent, #7aa2f7);
+  border-color: currentColor;
+  background: var(--surface-3, #232a35);
+}
+.rb-tabs,
+.rb-number-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.rb-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.rb-types button {
+  flex-direction: column;
+  font-size: 11px;
+  min-height: 48px;
+}
+.rb-series-name .rb-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  padding: 0;
+}
+.rb-curl {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+}
+.rb-curl code {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  color: var(--text-muted, #9aa3b2);
+}
+.rb-point-list {
+  max-height: 180px;
+  overflow: auto;
+}
+.rb-point {
+  display: grid;
+  grid-template-columns: 1fr 1fr 26px;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.rb-chart-editor output {
+  font-size: 12px;
+}

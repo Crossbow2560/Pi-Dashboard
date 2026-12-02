@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up the RPi Board SQLite database
+ConditionPathExists=/var/lib/rpi-board/board.db
+
+[Service]
+Type=oneshot
+User=rpiboard
+Group=rpiboard
+Environment=DATA_DIR=/var/lib/rpi-board
+ExecStart=/bin/bash /opt/rpi-board/scripts/backup.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/rpi-board

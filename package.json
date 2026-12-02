@@ -1,0 +1,52 @@
+{
+  "name": "rpi-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build && node scripts/dev.mjs",
+    "build": "vite build --config apps/web/vite.config.ts && vite build --mode display --config apps/web/vite.config.ts && esbuild apps/server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=apps/server/dist/index.js",
+    "start": "node apps/server/dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint apps packages tests",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11",
+    "@fastify/multipart": "^9",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11",
+    "@fontsource/inter": "^5",
+    "@fontsource/jetbrains-mono": "^5",
+    "@preact/signals": "^2",
+    "better-sqlite3": "^12",
+    "fastify": "^5",
+    "fflate": "^0.8",
+    "lucide-preact": "^0.468.0",
+    "nanoid": "^5",
+    "preact": "^10",
+    "qrcode": "^1.5",
+    "sharp": "^0.35.6",
+    "uplot": "^1.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51",
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^22",
+    "@types/qrcode": "^1",
+    "@types/ws": "^8",
+    "esbuild": "^0.25",
+    "eslint": "^9",
+    "typescript": "^5.9",
+    "typescript-eslint": "^8",
+    "vite": "^6",
+    "vitest": "^4.1.12"
+  }
+}

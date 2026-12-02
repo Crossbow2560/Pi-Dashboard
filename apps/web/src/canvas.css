@@ -1,0 +1,454 @@
+.board-canvas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg, #0f1115);
+  color: var(--text, #e6e9ef);
+  --grid-color: color-mix(in srgb, var(--text, #e6e9ef) 13%, transparent);
+}
+.rb-grid {
+  background-image: radial-gradient(
+    circle,
+    var(--grid-color) 1px,
+    transparent 1.2px
+  );
+}
+.rb-grid.rb-view {
+  --grid-color: color-mix(in srgb, var(--text, #e6e9ef) 8%, transparent);
+}
+.board-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.rb-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--tint) 12%, var(--surface-2, #1b2029));
+  color: var(--text, #e6e9ef);
+  border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent);
+  border-radius: 8px;
+  line-height: 1.45;
+  font-family: inherit;
+  min-width: 0;
+  min-height: 0;
+  user-select: none;
+}
+.rb-card:not(.rb-image-card, .rb-heading-card):hover,
+.rb-card:focus-within {
+  border-color: color-mix(in srgb, var(--tint) 90%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 75%, transparent);
+}
+.rb-card.rb-card-selected {
+  outline: 2px solid var(--accent, #7aa2f7);
+  outline-offset: 1px;
+}
+.rb-card .rb-card-header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 2px 7px 0 9px;
+  border: 0;
+  background: none;
+  cursor: grab;
+  gap: 4px;
+  color: var(--text-faint, #798497);
+}
+.rb-card-stamp {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rb-card-stamp > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rb-chart-card .rb-card-header {
+  height: 31px;
+  padding-inline: 13px;
+}
+.rb-chart-card .rb-card-stamp {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #e6e9ef);
+}
+.rb-card .rb-tint-hit,
+.rb-card .rb-card-actions button,
+.rb-card .rb-row-remove,
+.rb-card .rb-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  height: 18px;
+  width: 18px;
+  flex: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.rb-card-tint {
+  width: 8px;
+  height: 8px;
+  display: block;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.rb-card-stamp > .rb-card-tint {
+  margin: 0 5px;
+}
+.rb-card-actions {
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.rb-card:hover .rb-card-actions,
+.rb-card:focus-within .rb-card-actions,
+.rb-card.rb-card-selected .rb-card-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rb-card .rb-card-actions button:hover,
+.rb-card .rb-row-remove:hover {
+  background: var(--surface-3, #232a35);
+  color: var(--text, #e6e9ef);
+}
+.rb-card input,
+.rb-card textarea {
+  box-sizing: border-box;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+  resize: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.rb-card input::placeholder,
+.rb-card textarea::placeholder {
+  color: var(--text-faint, #798497);
+}
+.rb-card ::selection {
+  background: color-mix(in srgb, var(--accent, #7aa2f7) 35%, transparent);
+}
+.rb-card .rb-note {
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+  padding: 8px 16px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.rb-todo-body {
+  padding: 5px 14px 12px;
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.rb-todo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.rb-todo-heading .rb-title-input,
+.rb-todo-heading strong {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 650;
+  width: 100%;
+  padding: 0;
+}
+.rb-todo-heading small {
+  font:
+    11px "JetBrains Mono",
+    monospace;
+  color: var(--text-muted, #9aa3b2);
+}
+.rb-rows {
+  display: flex;
+  flex-direction: column;
+}
+.rb-row {
+  position: relative;
+  min-height: 26px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+}
+.rb-card .rb-check {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--tint);
+  border-radius: 4px;
+}
+.rb-card .rb-check.done {
+  background: var(--tint);
+  color: var(--on-accent, #0b1020);
+}
+.rb-check svg {
+  stroke-width: 3;
+}
+.rb-row-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rb-row-text input {
+  width: 100%;
+  padding: 0;
+}
+.rb-row.checked .rb-row-text {
+  color: var(--text-faint, #798497);
+  text-decoration: line-through;
+}
+.rb-row-remove,
+.rb-row-drag {
+  opacity: 0;
+}
+.rb-row:hover .rb-row-remove,
+.rb-row:hover .rb-row-drag {
+  opacity: 1;
+}
+.rb-row-drag {
+  position: absolute;
+  left: -13px;
+  display: flex;
+  align-items: center;
+  color: var(--text-faint, #798497);
+  cursor: grab;
+}
+.rb-add-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-faint, #798497);
+  margin-top: 5px;
+}
+.rb-add-item input {
+  width: 100%;
+  font-size: 13px;
+  padding: 2px 0;
+}
+.rb-progress {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  overflow: hidden;
+  height: 3px;
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+}
+.rb-progress i {
+  display: block;
+  height: 100%;
+  background: var(--tint);
+}
+.rb-image-card,
+.rb-heading-card {
+  border: 0;
+  background: transparent;
+}
+.rb-image-card {
+  cursor: grab;
+}
+.rb-image-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.rb-heading {
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-weight: 700 !important;
+  white-space: pre-wrap;
+}
+.rb-chart-card > .rb-chart {
+  align-self: center;
+}
+.rb-time-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 15px 12px;
+}
+.rb-time-label,
+.rb-clock-date {
+  font-size: 12px;
+  color: var(--text-muted, #9aa3b2);
+}
+.rb-time-body strong {
+  line-height: 1.15;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.rb-analog {
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  align-self: center;
+}
+.rb-missing {
+  display: grid;
+  place-items: center;
+  color: var(--text-faint, #798497);
+  height: 100%;
+}
+.rb-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-direction: column;
+  text-align: center;
+  padding: 16px;
+  font-size: 14px;
+  color: var(--text-faint, #798497);
+  pointer-events: none;
+}
+.rb-empty strong {
+  color: var(--text-muted, #9aa3b2);
+  font-size: 16px;
+}
+.rb-empty small {
+  font-size: 12px;
+}
+.rb-grip,
+.rb-handle {
+  display: block;
+  position: absolute;
+  z-index: 2;
+}
+.rb-grip {
+  width: 16px;
+  height: 16px;
+  bottom: 2px;
+  right: 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 2px,
+    var(--tint) 2px 3.5px,
+    transparent 3.5px 5px
+  );
+  clip-path: polygon(25% 100%, 100% 25%, 100% 100%);
+  cursor: nwse-resize;
+  opacity: 0;
+}
+.rb-card:hover .rb-grip,
+.rb-card-selected .rb-grip {
+  opacity: 0.8;
+}
+.rb-handle {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--accent, #7aa2f7);
+  background: var(--surface, #161a21);
+}
+.rb-nw,
+.rb-sw {
+  left: -5px;
+}
+.rb-ne,
+.rb-se {
+  right: -5px;
+}
+.rb-nw,
+.rb-ne {
+  top: -5px;
+}
+.rb-sw,
+.rb-se {
+  bottom: -5px;
+}
+.rb-nw,
+.rb-se {
+  cursor: nwse-resize;
+}
+.rb-ne,
+.rb-sw {
+  cursor: nesw-resize;
+}
+.rb-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rb-view,
+.rb-view .rb-card {
+  pointer-events: none;
+  user-select: none;
+}
+.rb-view .rb-card {
+  transition: transform 80ms linear;
+  animation: rb-appear 120ms ease-out;
+}
+.rb-view .rb-card-header {
+  cursor: none;
+}
+.rb-locked [data-drag] {
+  cursor: default;
+}
+@keyframes rb-appear {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-view .rb-card {
+    animation: none;
+    transition: none;
+  }
+}

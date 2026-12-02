@@ -1,0 +1,24 @@
+[Unit]
+Description=RPi Board editor and display server
+After=network.target
+
+[Service]
+User=rpiboard
+Group=rpiboard
+WorkingDirectory=/opt/rpi-board
+Environment=NODE_ENV=production DATA_DIR=/var/lib/rpi-board HOST=0.0.0.0 PORT=8080
+EnvironmentFile=-/etc/default/rpi-board
+ExecStart=/usr/bin/node /opt/rpi-board/apps/server/dist/index.js
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/rpi-board
+
+[Install]
+WantedBy=multi-user.target
