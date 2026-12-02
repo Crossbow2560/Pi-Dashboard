@@ -66,7 +66,7 @@ export const itemSchema = z.discriminatedUnion("type", [
   base.extend({
     type: z.literal("clock"),
     tz: timezone,
-    hour12: z.boolean(),
+    hour12: z.boolean().optional(),
     seconds: z.boolean(),
     style: z.enum(["digital", "analog"]),
     label: z.string().max(500).optional(),
@@ -176,7 +176,7 @@ export function defaults(activeBoardId: string): Settings {
         date: true,
         weather: false,
         seconds: false,
-        hour12: false,
+        hour12: true,
         tz: null,
       },
       grid: true,
@@ -243,7 +243,6 @@ export function newItem(
         h: 110,
         color: 0,
         tz: null,
-        hour12: false,
         seconds: false,
         style: "digital",
       };
@@ -325,7 +324,7 @@ export function reduce(start: Board, ops: Op[]) {
           createdAt: old.createdAt,
         };
         // Null reverses an optional field introduced by an edit, including after a JSON round-trip.
-        for (const key of ["fontSize", "locked", "title", "label"])
+        for (const key of ["fontSize", "locked", "title", "label", "hour12"])
           if (patch[key] === null) Reflect.deleteProperty(candidate, key);
         const next = itemSchema.parse(candidate);
         const undo = Object.fromEntries(

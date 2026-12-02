@@ -107,6 +107,24 @@ const saved = db
 let settings: Settings = saved
   ? settingsSchema.parse(JSON.parse(saved.value_json))
   : defaults([...boards.keys()][0]);
+// Earlier releases wrote 24-hour defaults directly into the HUD and clock cards.
+if (!db.prepare("SELECT 1 FROM settings WHERE key='clock_format_v2'").get()) {
+  db.transaction(() => {
+    settings.kiosk.hud.hour12 = true;
+    for (const board of boards.values()) {
+      if (!board.items.some(i => i.type === "clock" && i.hour12 === false)) continue;
+      for (const item of board.items) {
+        if (item.type === "clock" && item.hour12 === false) delete item.hour12;
+      }
+      board.rev++;
+      board.updatedAt = Date.now();
+      save(board);
+    }
+    flush();
+    db.prepare("INSERT OR REPLACE INTO settings VALUES('global',?)").run(JSON.stringify(settings));
+    db.prepare("INSERT INTO settings VALUES('clock_format_v2','true')").run();
+  })();
+}
 function persist() {
   db.prepare("INSERT OR REPLACE INTO settings VALUES('global',?)").run(
     JSON.stringify(settings),

@@ -24,6 +24,7 @@ type Patch = (id: string, patch: Record<string, unknown>) => void;
 type Action = (id: string, action: "duplicate" | "delete") => void;
 interface Props {
   theme?: string;
+  hour12: boolean;
   board: Board;
   camera: Camera;
   readOnly: boolean;
@@ -35,19 +36,19 @@ interface Props {
   onAction?: Action;
 }
 type Todo = Extract<Item, { type: "todo" }>;
-const stamp = (time: number) => {
+const stamp = (time: number, hour12: boolean) => {
   const d = new Date(time),
     today = new Date();
   return d.toLocaleString(
     undefined,
     d.toDateString() === today.toDateString()
-      ? { hour: "2-digit", minute: "2-digit", hour12: false }
+      ? { hour: "2-digit", minute: "2-digit", hour12 }
       : {
           month: "short",
           day: "numeric",
           hour: "2-digit",
           minute: "2-digit",
-          hour12: false,
+          hour12,
         },
   );
 };
@@ -315,9 +316,10 @@ function TodoBody({
   );
 }
 function ClockBody({
-  item,
+  item, hour12,
 }: {
   item: Extract<Item, { type: "clock" | "countdown" }>;
+  hour12: boolean;
 }) {
   const [now, setNow] = useState(Date.now),
     tick = item.type === "countdown" || item.seconds ? 1000 : 60000;
@@ -363,7 +365,7 @@ function ClockBody({
             hour: "2-digit",
             minute: "2-digit",
             second: item.seconds ? "2-digit" : undefined,
-            hour12: item.hour12,
+            hour12: item.hour12 ?? hour12,
           }).format(date)}
         </strong>
         <span class="rb-clock-date">
@@ -432,6 +434,7 @@ function ClockBody({
   );
 }
 function Card({
+  hour12,
   item,
   boardId,
   readOnly,
@@ -440,6 +443,7 @@ function Card({
   onAction,
 }: {
   item: Item;
+  hour12: boolean;
   boardId: string;
   readOnly: boolean;
   selected: boolean;
@@ -451,7 +455,7 @@ function Card({
   const [copied, setCopied] = useState(false),
     [missing, setMissing] = useState(false);
   const headerTitle =
-    item.type === "chart" ? item.config.title : stamp(item.createdAt);
+    item.type === "chart" ? item.config.title : stamp(item.createdAt, hour12);
   let body;
   if (item.type === "note") {
     body = disabled ? (
@@ -481,7 +485,7 @@ function Card({
       />
     );
   else if (item.type === "clock" || item.type === "countdown")
-    body = <ClockBody item={item} />;
+    body = <ClockBody item={item} hour12={hour12} />;
   else if (item.type === "image") {
     const src =
       item.assetId === "workbenchdemo"
@@ -704,6 +708,7 @@ function InkLayer({
   );
 }
 export function BoardCanvas({
+  hour12,
   board,
   camera,
   readOnly,
@@ -763,6 +768,7 @@ export function BoardCanvas({
           .filter((i) => !readOnly || intersects(i))
           .map((item) => (
             <Card
+              hour12={hour12}
               key={item.id}
               item={item}
               boardId={board.id}

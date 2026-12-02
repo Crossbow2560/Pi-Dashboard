@@ -144,8 +144,8 @@ function useCamera(
 function clockParts(date: Date, hud?: Settings["kiosk"]["hud"]) {
   const options: Intl.DateTimeFormatOptions = {
     timeZone: hud?.tz || undefined,
-    hourCycle: hud?.hour12 ? "h12" : "h23",
-    hour: hud?.hour12 ? "numeric" : "2-digit",
+    hourCycle: (hud?.hour12 ?? true) ? "h12" : "h23",
+    hour: (hud?.hour12 ?? true) ? "numeric" : "2-digit",
     minute: "2-digit",
     second: "2-digit",
   };
@@ -526,7 +526,7 @@ export default function Kiosk() {
               <time>
                 {time.time}
                 {hud?.seconds && <small>:{time.seconds}</small>}
-                {hud?.hour12 && <small> {time.period}</small>}
+                {(hud?.hour12 ?? true) && <small> {time.period}</small>}
               </time>
             )}
           </div>
@@ -536,6 +536,7 @@ export default function Kiosk() {
         {displayBoard && camera && (
           <div class="kiosk-board" key={displayBoard.id}>
             <DisplayCanvas
+              hour12={hud?.hour12 ?? true}
               theme={settings?.theme}
               board={displayBoard}
               camera={camera}

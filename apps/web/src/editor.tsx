@@ -965,6 +965,13 @@ function Editor() {
       display && fc
         ? frame(fc, display.w, display.h, settings.kiosk.fit)
         : null;
+  // Draw display guides in screen pixels so zoom changes only their position and extent.
+  const guide = rect && {
+    x: size.w / 2 + (rect.x - camera.cx) * z,
+    y: size.h / 2 + (rect.y - camera.cy) * z,
+    w: rect.w * z,
+    h: rect.h * z,
+  };
   const previewW = display?.w || 1920,
     previewH =
       (display?.h || 1016) +
@@ -1311,6 +1318,7 @@ function Editor() {
           }}
         >
           <BoardCanvas
+            hour12={settings.kiosk.hud.hour12}
             board={drawn}
             camera={camera}
             readOnly={false}
@@ -1334,7 +1342,14 @@ function Editor() {
               else if (!item.locked) commit([{ k: "item.remove", id }]);
             }}
           >
-            {rect &&
+            {box && (
+              <div
+                class="marquee"
+                style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+              />
+            )}
+          </BoardCanvas>
+            {guide &&
               kframe &&
               (settings.kiosk.mode !== "pinned" ||
                 settings.kiosk.pinned?.boardId === board.id) && (
@@ -1345,25 +1360,19 @@ function Editor() {
                   }
                   data-frame
                   style={{
-                    left: rect.x,
-                    top: rect.y,
-                    width: rect.w,
-                    height: rect.h,
+                    left: guide.x,
+                    top: guide.y,
+                    width: guide.w,
+                    height: guide.h,
                   }}
                 >
-                  <span>Kiosk view</span>
+                  <span style={{left: Math.max(6, 6-guide.x), top: Math.max(6, 6-guide.y)}}>Kiosk view</span>
                   {["nw", "ne", "sw", "se"].map((pos) => (
                     <i data-frame-resize={pos} class={"pin-" + pos} />
                   ))}
                 </div>
               )}
-            {box && (
-              <div
-                class="marquee"
-                style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-              />
-            )}
-          </BoardCanvas>
+
         </div>
         {picked.length > 1 && inspector && (
           <aside aria-label="Card inspector" class={"inspector " + inspectorPlacement}>
@@ -1612,8 +1621,8 @@ function Editor() {
                   <label>
                     <input
                       type="checkbox"
-                      checked={one[k]}
-                      onChange={() => patch(one.id, { [k]: !one[k] })}
+                      checked={one[k] ?? settings.kiosk.hud.hour12}
+                      onChange={e => patch(one.id, { [k]: k === "hour12" && e.currentTarget.checked === settings.kiosk.hud.hour12 ? null : e.currentTarget.checked })}
                     />
                     {k === "seconds" ? "Show seconds" : "12-hour format"}
                   </label>

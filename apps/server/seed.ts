@@ -96,7 +96,6 @@ export function seed(demo: boolean) {
     w: 285,
     h: 150,
     tz: null,
-    hour12: false,
     seconds: false,
     style: "digital",
     label: "Local time",

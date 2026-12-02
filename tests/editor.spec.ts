@@ -65,8 +65,9 @@ test("editor and kiosk share notes, camera, ink, boards and history", async ({
       w: parseFloat((el as HTMLElement).style.width),
       h: parseFloat((el as HTMLElement).style.height),
     }));
-    expect(actualFrame.w).toBeCloseTo(bounds!.width / scale, 0);
-    expect(actualFrame.h).toBeCloseTo(bounds!.height / scale, 0);
+    const editorScale = await page.locator(".board-world").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+    expect(actualFrame.w / editorScale).toBeCloseTo(bounds!.width / scale, 0);
+    expect(actualFrame.h / editorScale).toBeCloseTo(bounds!.height / scale, 0);
     await page.getByRole("button", { name: "Live", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Pinned", exact: true }),

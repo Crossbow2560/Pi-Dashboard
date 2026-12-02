@@ -69,9 +69,21 @@ test("crash recovery preserves committed batches and reconnect sends stale clien
     socket = (await open(-1)).ws;
     const item = newItem("note", 10, 10);
     async function batch(ops: unknown[]) {
-      const ack = once(socket!, "message");
-      socket!.send(JSON.stringify({ t: "op", opId: uid(), boardId, ops }));
-      expect(JSON.parse((await ack)[0].toString()).t).toBe("ops");
+      const opId = uid();
+      const ws = socket!;
+      const ack = new Promise<string>((resolve, reject) => {
+        const timer = setTimeout(() => {ws.off("message", receive); reject(Error("Missing operation acknowledgement"))}, 5000);
+        function receive(raw: Buffer) {
+          const frame = JSON.parse(raw.toString());
+          if (frame.opId !== opId) return;
+          ws.off("message", receive);
+          clearTimeout(timer);
+          resolve(frame.t);
+        }
+        ws.on("message", receive);
+      });
+      ws.send(JSON.stringify({t:"op",opId,boardId,ops}));
+      expect(await ack).toBe("ops");
     }
     await batch([{ k: "item.add", item }]);
     await delay(400);
