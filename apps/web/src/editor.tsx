@@ -204,6 +204,7 @@ function Editor() {
     [selected, select] = useState<string[]>([]),
     [menu, show] = useState(""),
     [inspector, inspect] = useState(true),
+    [inspectorPlacement, placeInspector] = useState(""),
     [preview, see] = useState(false),
     [kframe, showFrame] = useState(true),
     [color, inkColor] = useState(4),
@@ -574,6 +575,10 @@ function Editor() {
           ? selected
           : [item.id];
       select(ids);
+      placeInspector([
+        start.x > size.w - 328 ? "from-left" : "",
+        start.y > size.h / 2 ? "from-top" : "",
+      ].join(" "));
       inspect(true);
       if (!multi && item.z < Math.max(...board.items.map((i) => i.z)))
         commit([{ k: "item.front", id: item.id }]);
@@ -768,7 +773,8 @@ function Editor() {
           patch,
         })),
       );
-    if (g.kind === "marquee" && box)
+    if (g.kind === "marquee" && box) {
+      inspect(true);
       select(
         board.items
           .filter(
@@ -780,6 +786,7 @@ function Editor() {
           )
           .map((i) => i.id),
       );
+    }
     if ((g.kind === "frame" || g.kind === "frameSize") && pinGhost)
       pin(pinGhost);
     move({});
@@ -841,7 +848,10 @@ function Editor() {
           return;
         e.preventDefault();
         if (k === "z" || k === "y") undo(e.shiftKey || k === "y");
-        if (k === "a") select(board.items.map((i) => i.id));
+        if (k === "a") {
+          select(board.items.map((i) => i.id));
+          inspect(true);
+        }
         if (k === "d") duplicate();
         if (k === "0") zoomTo(1);
         if (k === "+" || k === "=") zoomTo(z * 1.2);
@@ -1355,9 +1365,12 @@ function Editor() {
             )}
           </BoardCanvas>
         </div>
-        {picked.length > 1 && (
-          <aside class="inspector">
-            <strong>{picked.length} selected</strong>
+        {picked.length > 1 && inspector && (
+          <aside aria-label="Card inspector" class={"inspector " + inspectorPlacement}>
+            <div class="panel-head">
+              <strong>{picked.length} selected</strong>
+              <Btn label="Close inspector" click={() => inspect(false)}><X /></Btn>
+            </div>
             <div class="swatches">
               {Array.from({ length: 8 }, (_, color) => (
                 <button
@@ -1452,7 +1465,7 @@ function Editor() {
           </aside>
         )}
         {one && inspector && (
-          <aside class="inspector">
+          <aside aria-label="Card inspector" class={"inspector " + inspectorPlacement}>
             <div class="panel-head">
               <strong>{one.type[0].toUpperCase() + one.type.slice(1)}</strong>
               <Btn label="Close inspector" click={() => inspect(false)}>

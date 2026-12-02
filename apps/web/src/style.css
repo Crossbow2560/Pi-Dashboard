@@ -365,6 +365,7 @@ select:focus-visible {
   touch-action: none;
 }
 .workspace {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -472,6 +473,13 @@ select:focus-visible {
   gap: 8px;
 }
 .inspector {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  max-height: calc(100% - 32px);
+  overscroll-behavior: contain;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
   width: 304px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -481,6 +489,10 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+.inspector.from-left {
+  left: 16px;
+  right: auto;
 }
 .panel-head,
 .numbers label,
@@ -637,13 +649,18 @@ select:focus-visible {
   .creation {
     display: none;
   }
-  .inspector {
-    position: fixed;
-    bottom: 82px;
-    right: 4px;
+  .inspector, .inspector.from-left {
+    left: auto;
+    top: auto;
+    bottom: 8px;
+    right: 8px;
     width: min(304px, 94vw);
     max-height: 35vh;
     z-index: 2;
+  }
+  .inspector.from-top {
+    top: 8px;
+    bottom: auto;
   }
   .popover {
     position: fixed;
