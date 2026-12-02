@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-usage() { echo 'Usage: sudo scripts/install.sh [--port N] [--no-kiosk|--kiosk] [--hostname NAME]'; }
+usage() { echo 'Usage: sudo scripts/install.sh [--port N] [--no-kiosk|--kiosk] [--hostname NAME] [--resume]'; }
 die() { echo "$*" >&2; exit 1; }
 src=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 port=8080
 name=board
 kiosk_enabled=1
+resume=0
 if [[ -r /etc/default/rpi-board ]]; then
   previous=$(sed -n 's/^PORT=//p' /etc/default/rpi-board)
   port=${previous:-8080}
@@ -16,6 +17,7 @@ while (( $# )); do
   case "$1" in
     --port) [[ $# -ge 2 ]] || die 'Missing port'; port=$2; shift 2 ;;
     --hostname) [[ $# -ge 2 ]] || die 'Missing hostname'; name=$2; shift 2 ;;
+    --resume) resume=1; shift ;;
     --no-kiosk) kiosk_enabled=0; shift ;;
     --kiosk) kiosk_enabled=1; shift ;;
     --help|-h) usage; exit ;;
@@ -30,9 +32,12 @@ command -v dpkg >/dev/null && [[ $(dpkg --print-architecture) == arm64 ]] || die
 if [[ -e /opt/rpi-board && ! -L /opt/rpi-board ]]; then
   die '/opt/rpi-board already exists as a directory. Move it aside before installing.'
 fi
-apt-get update
-apt-get install -y ca-certificates curl gnupg build-essential python3 avahi-daemon sqlite3 rsync git systemd-timesyncd
+if (( ! resume )); then
+  apt-get update
+  apt-get install -y ca-certificates curl gnupg build-essential python3 avahi-daemon sqlite3 rsync git systemd-timesyncd
+fi
 if [[ ! -x /usr/bin/node || $(/usr/bin/node -p 'process.versions.node.split(".")[0]') != 22 ]]; then
+  (( ! resume )) || die 'Resuming requires the Node 22 package from the first installation step.'
   install -d /usr/share/keyrings
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --batch --yes --dearmor -o /usr/share/keyrings/nodesource.gpg
   chmod 0644 /usr/share/keyrings/nodesource.gpg
@@ -49,9 +54,11 @@ REPO
 fi
 [[ $(/usr/bin/node -p 'process.versions.node.split(".")[0]') == 22 ]] || die 'The system node executable must be Node 22.'
 if (( kiosk_enabled )); then
-  browser=chromium
-  if ! apt-cache show chromium >/dev/null 2>&1; then browser=chromium-browser; fi
-  apt-get install -y cage "$browser" libpam-systemd
+  if (( ! resume )); then
+    browser=chromium
+    if ! apt-cache show chromium >/dev/null 2>&1; then browser=chromium-browser; fi
+    apt-get install -y cage "$browser" libpam-systemd
+  fi
   id kiosk >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/kiosk --shell /usr/sbin/nologin kiosk
   for group in video render input; do
     if getent group "$group" >/dev/null; then usermod -aG "$group" kiosk; fi
@@ -74,8 +81,8 @@ chown -R "$builder" "$work" "$cache"
   export PATH=/usr/bin:/bin
   install_mode=install
   if [[ -f package-lock.json ]]; then install_mode=ci; fi
-  runuser -u "$builder" -- env npm_config_cache="$cache" /usr/bin/npm "$install_mode" --include=dev --no-audit --no-fund
-  runuser -u "$builder" -- /usr/bin/npm run build
+  /usr/bin/sudo -u "$builder" -- env npm_config_cache="$cache" /usr/bin/npm "$install_mode" --include=dev --no-audit --no-fund
+  /usr/bin/sudo -u "$builder" -- /usr/bin/npm run build
 )
 [[ -f "$work/apps/server/dist/index.js" ]] || die 'The server build did not produce its entry point.'
 chown -R root:root "$work"
